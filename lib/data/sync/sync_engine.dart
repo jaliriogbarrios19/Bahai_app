@@ -293,8 +293,22 @@ class SyncEngine {
             final cloudHash = _computeHash(cloud.toJson());
 
             if (cloudUpdated.isAfter(localUpdated) && cloudHash != localHash) {
-              // Cloud is newer — update local
-              await _updateLocalFromCloud(local, cloud);
+              // Cloud is newer — but local might have unsynced changes
+              if (local.syncStatus == 'synced' || local.syncStatus == 'local') {
+                // Local was previously synced and hasn't diverged → safe to update
+                await _updateLocalFromCloud(local, cloud);
+              } else {
+                // Local has pending/conflict changes → mark conflict instead of overwriting
+                await _isar.writeTxn(() async {
+                  local.syncStatus = 'conflict';
+                  await _isar.activityLocals.put(local);
+                });
+                _eventController.add(SyncEvent(
+                  type: 'conflict',
+                  message: 'Conflicto detectado en actividad',
+                  timestamp: DateTime.now(),
+                ));
+              }
             } else if (localUpdated.isAfter(cloudUpdated) && cloudHash != localHash) {
               // Local is newer than cloud — mark as conflict if both have changes
               if (local.syncStatus == 'synced') {
@@ -316,7 +330,7 @@ class SyncEngine {
     }
   }
 
-  Future<void> _insertCloudActivity(dynamic cloud) async {
+  Future<void> _insertCloudActivity(Activity cloud) async {
     final newLocal = ActivityLocal()
       ..localId = cloud.id ?? const Uuid().v4()
       ..cloudId = cloud.id
@@ -347,7 +361,7 @@ class SyncEngine {
     await _isar.writeTxn(() => _isar.activityLocals.put(newLocal));
   }
 
-  Future<void> _updateLocalFromCloud(ActivityLocal local, dynamic cloud) async {
+  Future<void> _updateLocalFromCloud(ActivityLocal local, Activity cloud) async {
     await _isar.writeTxn(() async {
       local.cloudId = cloud.id;
       local.type = cloud.type;

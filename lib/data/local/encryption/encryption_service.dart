@@ -90,9 +90,36 @@ class EncryptionService {
   }
 
   /// Change the encryption password.
-  Future<void> changePassword(String newPassword) async {
+  /// Decrypts with old key, re-encrypts with new key via [reEncrypt].
+  /// [reEncrypt] receives (oldKey, newKey) and must decrypt all entries
+  /// with oldKey and re-encrypt with the EncryptionService.
+  Future<void> changePassword(String newPassword, Future<void> Function(encrypt.Key oldKey) reEncrypt) async {
     _ensureUnlocked();
-    await initialize(_currentUserId!, newPassword);
+    final oldKey = _currentKey!;
+
+    // Derive new key
+    final newSalt = _generateSalt();
+    final newKey = _deriveKey(newPassword, newSalt);
+
+    // Let caller re-encrypt all entries with the old key for decryption
+    await reEncrypt(oldKey);
+
+    // Switch to new key and commit to secure storage
+    _currentKey = newKey;
+    await _secureStorage.write(key: '${_keyPrefix}${_currentUserId}_salt', value: base64Encode(newSalt));
+    await _secureStorage.write(
+      key: '${_keyPrefix}${_currentUserId}_hash',
+      value: sha256.convert(newKey.bytes).toString(),
+    );
+  }
+
+  /// Decrypt with a specific key (used during password change).
+  String decryptWithKey(String encryptedData, encrypt.Key key) {
+    final parsed = jsonDecode(encryptedData) as Map<String, dynamic>;
+    final iv = encrypt.IV.fromBase64(parsed['iv'] as String);
+    final ciphertext = parsed['ct'] as String;
+    final encrypter = encrypt.Encrypter(encrypt.AES(key, mode: encrypt.AESMode.gcm));
+    return encrypter.decrypt64(ciphertext, iv: iv);
   }
 
   /// Lock/unlock state.

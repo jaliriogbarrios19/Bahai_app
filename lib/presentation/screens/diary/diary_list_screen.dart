@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../providers/diary_providers.dart';
 import '../../../core/di/injection_container.dart';
+import '../../../domain/entities/diary_entry.dart';
 import '../../../domain/repositories/diary_repository.dart';
 
 class DiaryListScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _DiaryListScreenState extends ConsumerState<DiaryListScreen> {
     }
   }
 
-  void _toggleBackup(dynamic entry) async {
+  void _toggleBackup(DiaryEntry entry) async {
     try {
       final repo = sl<DiaryRepository>();
       final id = entry.localId ?? entry.id;

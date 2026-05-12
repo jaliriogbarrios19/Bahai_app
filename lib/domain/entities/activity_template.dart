@@ -32,16 +32,16 @@ extension TemplateFieldX on TemplateField {
 class ActivityTemplate with _$ActivityTemplate {
   const factory ActivityTemplate({
     String? id,
-    required String groupingId,
+    @JsonKey(name: 'grouping_id') required String groupingId,
     required String name,
     String? description,
     @Default('#2E5C4E') String color,
     @Default('event') String icon,
     @Default([]) List<TemplateField> fields,
-    @Default(true) bool isActive,
-    String? createdBy,
-    DateTime? createdAt,
-    DateTime? updatedAt,
+    @JsonKey(name: 'is_active') @Default(true) bool isActive,
+    @JsonKey(name: 'created_by') String? createdBy,
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _ActivityTemplate;
 
   factory ActivityTemplate.fromJson(Map<String, dynamic> json) =>

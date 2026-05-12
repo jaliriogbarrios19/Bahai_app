@@ -13,14 +13,18 @@ class AppConfig {
     defaultValue: 'your-anon-key',
   );
 
-  // DeepSeek
-  static const String deepseekDefaultBaseUrl = 'https://api.deepseek.com/v1';
-  static const String deepseekFlashModel = 'deepseek-flash';
-  static const String deepseekProModel = 'deepseek-pro';
-  static const double deepseekFlashPricePer1MInput = 0.14;
-  static const double deepseekFlashPricePer1MOutput = 0.28;
-  static const double deepseekProPricePer1MInput = 0.55;
-  static const double deepseekProPricePer1MOutput = 1.10;
+  // OpenRouter / LLM
+  static const String openrouterBaseUrl = 'https://openrouter.ai/api/v1';
+  static const String defaultLlmModel = 'mistralai/mistral-small-3.1-24b-instruct-2503';
+  static const String fallbackLlmModel = 'qwen/qwen-2.5-14b-instruct';
+  static const String embeddingModel = 'mistralai/mistral-small-3.1-24b-instruct-2503';
+  static const String openrouterReferer = 'https://bahai.app';
+
+  // Pricing per 1M tokens (OpenRouter)
+  static const double mistralSmallInputPrice = 0.10;
+  static const double mistralSmallOutputPrice = 0.30;
+  static const double qwen14bInputPrice = 0.10;
+  static const double qwen14bOutputPrice = 0.15;
 
   // Billing markup
   static const double billingMarkupMultiplier = 1.01;

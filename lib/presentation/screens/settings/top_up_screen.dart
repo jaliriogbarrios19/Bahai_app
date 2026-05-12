@@ -193,9 +193,9 @@ class _RequestHistory extends ConsumerWidget {
         }
         return Column(
           children: snapshot.data!.map((r) => ListTile(
-            title: Text('Bs. ${(r.amountBs as num).toStringAsFixed(2)} → \$${(r.amountUsd as num).toStringAsFixed(2)}'),
-            subtitle: Text('${r.method} · ${_statusLabel(r.status)}'),
-            trailing: Icon(_statusIcon(r.status), size: 16, color: _statusColor(r.status)),
+            title: Text('Bs. ${((r as dynamic).amountBs as num).toStringAsFixed(2)} → \$${((r as dynamic).amountUsd as num).toStringAsFixed(2)}'),
+            subtitle: Text('${(r as dynamic).method} · ${_statusLabel((r as dynamic).status as String)}'),
+            trailing: Icon(_statusIcon((r as dynamic).status as String), size: 16, color: _statusColor((r as dynamic).status as String)),
             dense: true,
           )).toList(),
         );

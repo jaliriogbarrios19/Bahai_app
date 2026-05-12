@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/di/injection_container.dart';
 import '../../../core/config/app_config.dart';
-import '../../../data/cloud/api/deepseek_client.dart';
+import '../../../data/cloud/api/llm_provider.dart';
 
 class UiChatMessage {
   final String role;
@@ -34,7 +34,7 @@ final chatModeProvider = StateProvider<String>((ref) => 'byo_api');
 
 final chatApiKeyProvider = StateProvider<String>((ref) => '');
 
-final chatModelProvider = StateProvider<String>((ref) => AppConfig.deepseekFlashModel);
+final chatModelProvider = StateProvider<String>((ref) => AppConfig.defaultLlmModel);
 
 final chatSendMessageProvider = FutureProvider.family<String, ({String message, String? context})>((ref, params) async {
   ref.read(chatIsLoadingProvider.notifier).state = true;
@@ -43,7 +43,7 @@ final chatSendMessageProvider = FutureProvider.family<String, ({String message, 
   final currentMessages = [...ref.read(chatMessagesProvider), userMsg];
   ref.read(chatMessagesProvider.notifier).state = currentMessages;
 
-  final client = sl<DeepSeekClient>();
+  final client = sl<LlmProvider>();
   final mode = ref.read(chatModeProvider);
   final model = ref.read(chatModelProvider);
 
@@ -57,21 +57,21 @@ final chatSendMessageProvider = FutureProvider.family<String, ({String message, 
   }
 
   try {
-    DeepSeekResponse response;
+    LlmResponse response;
 
     if (mode == 'billed') {
       final supabase = sl<SupabaseClient>();
       final session = supabase.auth.currentSession;
       if (session == null) throw Exception('No autenticado');
       response = await client.chatCompletionBilled(
-        functionUrl: '${AppConfig.supabaseUrl}/functions/v1/deepseek-proxy',
+        functionUrl: '${AppConfig.supabaseUrl}/functions/v1/llm-proxy',
         supabaseToken: session.accessToken,
         model: model,
         messages: apiMessages,
       );
     } else {
       final apiKey = ref.read(chatApiKeyProvider);
-      if (apiKey.isEmpty) throw Exception('Configura tu API key de DeepSeek en Ajustes');
+      if (apiKey.isEmpty) throw Exception('Configura tu API key de OpenRouter en Ajustes');
       response = await client.chatCompletion(
         apiKey: apiKey,
         model: model,
@@ -90,7 +90,7 @@ final chatSendMessageProvider = FutureProvider.family<String, ({String message, 
     ref.read(chatTokenUsageProvider.notifier).state =
         ref.read(chatTokenUsageProvider) + tokens;
 
-    final cost = DeepSeekClient.calculateCost(
+    final cost = LlmProvider.calculateCost(
       model: model,
       inputTokens: response.inputTokens,
       outputTokens: response.outputTokens,

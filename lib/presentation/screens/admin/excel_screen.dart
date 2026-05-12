@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/di/injection_container.dart';
 import '../../../data/sheets/excel_service.dart';
 import '../../../domain/entities/activity.dart';
+import '../../../domain/entities/grouping.dart';
 import '../../../domain/repositories/activity_repository.dart';
 import '../../../domain/repositories/auth_repository.dart';
 import '../../providers/grouping_providers.dart';
@@ -16,9 +17,9 @@ class ExcelScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final groupingId = ref.watch(selectedGroupingIdProvider);
-    final groupings = ref.watch(groupingListProvider).valueOrNull ?? [];
-    final grouping = groupings.cast<dynamic>().firstWhere(
-      (g) => g.id == groupingId, orElse: () => null);
+    final groupings = ref.watch(groupingListProvider).valueOrNull ?? <Grouping>[];
+    final grouping = groupings.cast<Grouping?>().firstWhere(
+      (g) => g?.id == groupingId, orElse: () => null);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Excel .xlsx')),
@@ -57,7 +58,7 @@ class ExcelScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _downloadTemplate(BuildContext context, dynamic grouping) async {
+  Future<void> _downloadTemplate(BuildContext context, Grouping? grouping) async {
     try {
       final svc = sl<ExcelService>();
       final path = await svc.generateTemplate(
@@ -107,19 +108,19 @@ class ExcelScreen extends ConsumerWidget {
           localId: const Uuid().v4(),
           groupingId: groupingId,
           userId: userId,
-          type: r['type'],
-          date: DateTime.tryParse(r['date']) ?? DateTime.now(),
-          sector: r['sector'],
-          cycle: r['cycle'],
-          visitedName: r['visited_name'],
-          condition: r['condition'],
-          isNewHome: r['is_new_home'],
-          prayerHeld: r['prayer_held'],
-          isExpansionCampaign: r['is_expansion_campaign'],
-          teachers: r['teachers'],
-          purpose: r['purpose'],
-          numPersons: r['num_persons'],
-          notes: r['notes'],
+          type: r['type'] as String? ?? 'visit',
+          date: DateTime.tryParse(r['date'] as String? ?? '') ?? DateTime.now(),
+          sector: r['sector'] as String?,
+          cycle: r['cycle'] as String?,
+          visitedName: r['visited_name'] as String?,
+          condition: r['condition'] as String? ?? 'unknown',
+          isNewHome: r['is_new_home'] as bool? ?? false,
+          prayerHeld: r['prayer_held'] as bool? ?? false,
+          isExpansionCampaign: r['is_expansion_campaign'] as bool? ?? false,
+          teachers: (r['teachers'] as List?)?.cast<String>() ?? [],
+          purpose: r['purpose'] as String?,
+          numPersons: r['num_persons'] as int?,
+          notes: r['notes'] as String?,
           createdBy: userId,
           syncStatus: 'local',
           version: 1,

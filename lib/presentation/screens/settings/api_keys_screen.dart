@@ -161,7 +161,7 @@ class _ApiKeysScreenState extends ConsumerState<ApiKeysScreen> {
               const Divider(),
               _guideSection('AssemblyAI', '1. Ve a assemblyai.com\n2. Creá cuenta (100h gratis/mes)\n3. Dashboard → API Key → Copiar'),
               const Divider(),
-              _guideSection('DeepSeek', '1. Ve a platform.deepseek.com\n2. Registrate → API Keys\n3. Usala en el Chat IA (modo BYO-API)'),
+              _guideSection('OpenRouter', '1. Ve a openrouter.ai\n2. Registrate → API Keys\n3. Usala en el Chat IA (modo BYO-API)'),
             ],
           ),
         ),

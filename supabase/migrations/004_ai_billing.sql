@@ -24,7 +24,7 @@ CREATE TABLE ai_chat_sessions (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   grouping_id UUID,                            -- Optional: context from a specific grouping
   title TEXT DEFAULT 'Nueva conversación',
-  model VARCHAR(50) DEFAULT 'deepseek-flash', -- 'deepseek-flash','deepseek-pro'
+  model VARCHAR(50) DEFAULT 'mistralai/mistral-small-3.1-24b-instruct-2503',
   mode VARCHAR(20) DEFAULT 'byo_api',         -- 'byo_api' or 'billed'
   indexable_folders TEXT[] DEFAULT '{}',       -- Which diary folders are indexed
   indexable_groupings UUID[] DEFAULT '{}',     -- Which groupings are indexed (with consent)
@@ -97,10 +97,10 @@ CREATE TABLE pricing_config (
   UNIQUE(provider, model)
 );
 
--- Seed initial pricing
+-- Seed initial pricing (OpenRouter via llm-proxy)
 INSERT INTO pricing_config (provider, model, base_price_usd) VALUES
-  ('deepseek', 'deepseek-flash', 0.1400),      -- $0.14 / 1M input tokens
-  ('deepseek', 'deepseek-pro', 0.5500);        -- $0.55 / 1M input tokens
+  ('openrouter', 'mistralai/mistral-small-3.1-24b-instruct-2503', 0.1000),
+  ('openrouter', 'qwen/qwen-2.5-14b-instruct', 0.1000);
 
 -- ============================================================
 -- AUTO-CREATE BILLING ACCOUNT ON USER SIGNUP

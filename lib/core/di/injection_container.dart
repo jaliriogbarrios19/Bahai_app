@@ -11,7 +11,7 @@ import '../../data/cloud/supabase/supabase_auth_repository.dart';
 import '../../data/cloud/supabase/supabase_grouping_repository.dart';
 import '../../data/cloud/supabase/supabase_activity_repository.dart';
 import '../../data/cloud/supabase/supabase_diary_repository.dart';
-import '../../data/cloud/api/deepseek_client.dart';
+import '../../data/cloud/api/llm_provider.dart';
 import '../../data/cloud/api/stripe_client.dart';
 import '../../data/audio/audio_recorder_service.dart';
 import '../../data/ai/rag_service.dart';
@@ -77,7 +77,7 @@ Future<void> initializeDependencies() async {
   );
 
   // External API clients
-  sl.registerLazySingleton<DeepSeekClient>(() => DeepSeekClient(sl(), sl()));
+  sl.registerLazySingleton<LlmProvider>(() => LlmProvider(sl(), sl()));
   sl.registerLazySingleton<StripeClient>(() => StripeClient());
 
   // Sync engine

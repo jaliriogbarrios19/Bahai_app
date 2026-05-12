@@ -21,7 +21,14 @@ serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const authHeader = req.headers.get("Authorization")!;
+    // Authenticate user
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const token = authHeader.replace("Bearer ", "");
     const {
       data: { user },
@@ -39,6 +46,20 @@ serve(async (req: Request) => {
     if (!audioUrl || !provider) {
       return new Response(JSON.stringify({ error: "Missing audioUrl or provider" }), {
         status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Verify file ownership — prevent horizontal privilege escalation
+    const { data: audioRecord } = await supabaseClient
+      .from("diary_audio")
+      .select("user_id")
+      .eq("audio_url", audioUrl)
+      .single();
+
+    if (!audioRecord || audioRecord.user_id !== user.id) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -62,6 +83,13 @@ serve(async (req: Request) => {
       }
     }
 
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: "API key not configured" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Download the audio file from Supabase Storage
     const { data: audioData } = await supabaseClient.storage
       .from("diary_audio")
@@ -75,14 +103,14 @@ serve(async (req: Request) => {
     let transcript: string;
     switch (provider) {
       case "deepgram":
-        transcript = await transcribeDeepgram(audioData, apiKey!);
+        transcript = await transcribeDeepgram(audioData, apiKey);
         break;
       case "gladia":
-        transcript = await transcribeGladia(audioData, apiKey!);
+        transcript = await transcribeGladia(audioData, apiKey);
         break;
       case "assemblyai":
       default:
-        transcript = await transcribeAssemblyAI(audioUrl, apiKey!);
+        transcript = await transcribeAssemblyAI(audioUrl, apiKey);
         break;
     }
 
@@ -91,10 +119,14 @@ serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    console.error("Transcription error:", error);
+    return new Response(
+      JSON.stringify({ error: "Transcription failed" }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   }
 });
 
@@ -135,6 +167,9 @@ async function transcribeAssemblyAI(audioUrl: string, apiKey: string): Promise<s
     },
     body: JSON.stringify({ audio_url: audioUrl, language_code: "es" }),
   });
+  if (!submitResp.ok) {
+    throw new Error("Transcription service unavailable");
+  }
   const { id } = await submitResp.json();
 
   // Poll
@@ -144,7 +179,7 @@ async function transcribeAssemblyAI(audioUrl: string, apiKey: string): Promise<s
     });
     const pollJson = await pollResp.json();
     if (pollJson.status === "completed") return pollJson.text;
-    if (pollJson.status === "error") throw new Error(pollJson.error);
+    if (pollJson.status === "error") throw new Error("Transcription failed: " + pollJson.error);
     await new Promise((r) => setTimeout(r, 3000));
   }
   throw new Error("Transcription timed out");

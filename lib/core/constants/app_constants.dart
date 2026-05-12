@@ -61,5 +61,5 @@ class AppConstants {
   static const String providerDeepgram = 'deepgram';
   static const String providerGladia = 'gladia';
   static const String providerAssemblyAI = 'assemblyai';
-  static const String providerDeepSeek = 'deepseek';
+  static const String providerOpenRouter = 'openrouter';
 }

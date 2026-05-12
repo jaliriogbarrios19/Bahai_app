@@ -10,40 +10,47 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
+   
   # Supabase
   supabase_flutter: ^2.3.0
-  
+
   # Local Database
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
-  
+
   # State Management
   riverpod: ^2.4.9
   flutter_riverpod: ^2.4.9
   riverpod_annotation: ^2.3.3
-  
+
   # Routing
   go_router: ^13.0.0
-  
+
   # Networking
-  dio: ^5.4.0
   connectivity_plus: ^5.0.2
+  dio: ^5.4.0
   internet_connection_checker: ^1.0.0+1
-  
+
   # Encryption & Security
+  crypto: ^3.0.3
   encrypt: ^5.0.3
   flutter_secure_storage: ^9.0.0
-  crypto: ^3.0.3
   pointycastle: ^3.7.3
+
+  # Code generation support
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.9.0
+
+  # System
+  file_picker: ^11.0.2
   get_it: ^9.2.1
-  logger: ^2.7.0
-  record: ^6.2.0
-  just_audio: ^0.10.5
+  google_fonts: ^8.1.0
   intl: ^0.20.2
   excel: ^4.0.6
-  file_picker: ^11.0.2
-  google_fonts: ^8.1.0
+  just_audio: ^0.10.5
+  logger: ^2.7.0
+  path_provider: ^2.1.2
+  record: ^6.2.0
   uuid: ^4.5.3
 
 dev_dependencies:
@@ -61,8 +68,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  
-  assets:
-    - assets/images/
-    - assets/icons/
-    - assets/fonts/

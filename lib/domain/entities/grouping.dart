@@ -19,9 +19,9 @@ class Cycle with _$Cycle {
   const factory Cycle({
     required String id,
     required String name,
-    DateTime? startDate,
-    DateTime? endDate,
-    @Default(true) bool isActive,
+    @JsonKey(name: 'start_date') DateTime? startDate,
+    @JsonKey(name: 'end_date') DateTime? endDate,
+    @JsonKey(name: 'is_active') @Default(true) bool isActive,
   }) = _Cycle;
 
   factory Cycle.fromJson(Map<String, dynamic> json) => _$CycleFromJson(json);
@@ -33,14 +33,14 @@ class Grouping with _$Grouping {
     required String id,
     required String name,
     String? description,
-    required String createdByAdminId,
+    @JsonKey(name: 'created_by_admin_id') required String createdByAdminId,
     @Default([]) List<Sector> sectors,
     @Default([]) List<Cycle> cycles,
     @Default({}) Map<String, dynamic> settings,
-    String? invitationCode,
-    @Default(true) bool isActive,
-    DateTime? createdAt,
-    DateTime? updatedAt,
+    @JsonKey(name: 'invitation_code') String? invitationCode,
+    @JsonKey(name: 'is_active') @Default(true) bool isActive,
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _Grouping;
 
   factory Grouping.fromJson(Map<String, dynamic> json) =>
@@ -51,9 +51,9 @@ class Grouping with _$Grouping {
 class GroupingMember with _$GroupingMember {
   const factory GroupingMember({
     required String id,
-    required String groupingId,
-    required String userId,
-    String? displayName,
+    @JsonKey(name: 'grouping_id') required String groupingId,
+    @JsonKey(name: 'user_id') required String userId,
+    @JsonKey(name: 'display_name') String? displayName,
     String? email,
     @Default('member') String role,
     @Default({
@@ -66,10 +66,10 @@ class GroupingMember with _$GroupingMember {
     })
     Map<String, dynamic> permissions,
     @Default('pending') String status,
-    String? invitedBy,
-    DateTime? joinedAt,
-    DateTime? createdAt,
-    DateTime? updatedAt,
+    @JsonKey(name: 'invited_by') String? invitedBy,
+    @JsonKey(name: 'joined_at') DateTime? joinedAt,
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _GroupingMember;
 
   factory GroupingMember.fromJson(Map<String, dynamic> json) =>
@@ -79,12 +79,12 @@ class GroupingMember with _$GroupingMember {
 @freezed
 class GroupingPermissions with _$GroupingPermissions {
   const factory GroupingPermissions({
-    @Default(false) bool canEditActivities,
-    @Default(true) bool canViewReports,
-    @Default(false) bool canManageMembers,
-    @Default(false) bool canEditSectors,
-    @Default(false) bool canExportData,
-    @Default(true) bool canUseAi,
+    @JsonKey(name: 'can_edit_activities') @Default(false) bool canEditActivities,
+    @JsonKey(name: 'can_view_reports') @Default(true) bool canViewReports,
+    @JsonKey(name: 'can_manage_members') @Default(false) bool canManageMembers,
+    @JsonKey(name: 'can_edit_sectors') @Default(false) bool canEditSectors,
+    @JsonKey(name: 'can_export_data') @Default(false) bool canExportData,
+    @JsonKey(name: 'can_use_ai') @Default(true) bool canUseAi,
   }) = _GroupingPermissions;
 
   factory GroupingPermissions.fromJson(Map<String, dynamic> json) =>

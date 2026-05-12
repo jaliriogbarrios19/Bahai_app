@@ -55,17 +55,12 @@ class SupabaseActivityRepository implements ActivityRepository {
       ..templateId = activity.templateId
       ..customDataJson = activity.customData != null ? jsonEncode(activity.customData) : null
       ..createdBy = activity.createdBy
-      ..notes = activity.notes
-      ..templateId = activity.templateId
-      ..customDataJson = activity.customData != null ? jsonEncode(activity.customData) : null
-      ..notes = activity.notes
-      ..createdBy = activity.createdBy
       ..updatedBy = activity.updatedBy
       ..syncStatus = activity.syncStatus
       ..syncHash = activity.syncHash
       ..version = activity.version
-      ..createdAt = activity.createdAt
-      ..updatedAt = activity.updatedAt
+      ..createdAt = activity.createdAt ?? DateTime.now()
+      ..updatedAt = activity.updatedAt ?? DateTime.now()
       ..deletedAt = activity.deletedAt;
   }
 

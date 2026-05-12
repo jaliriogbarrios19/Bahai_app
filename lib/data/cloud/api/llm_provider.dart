@@ -2,25 +2,26 @@ import 'package:dio/dio.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/logging/app_logger.dart';
 
-/// Client for DeepSeek API integration.
+/// Generic LLM provider via OpenRouter API.
 /// Supports both direct (BYO-API) and proxied (billed) modes.
-class DeepSeekClient {
+class LlmProvider {
   final Dio _dio;
   final AppLogger _logger;
 
-  DeepSeekClient(this._dio, this._logger) {
+  LlmProvider(this._dio, this._logger) {
     _dio.options = BaseOptions(
-      baseUrl: AppConfig.deepseekDefaultBaseUrl,
+      baseUrl: AppConfig.openrouterBaseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 120),
       headers: {
         'Content-Type': 'application/json',
+        'HTTP-Referer': AppConfig.openrouterReferer,
       },
     );
   }
 
-  /// Send a chat completion request using a user's API key (BYO-API mode).
-  Future<DeepSeekResponse> chatCompletion({
+  /// Send a chat completion using a user's API key (BYO-API mode).
+  Future<LlmResponse> chatCompletion({
     required String apiKey,
     required String model,
     required List<ChatMessage> messages,
@@ -42,18 +43,18 @@ class DeepSeekClient {
         },
       );
 
-      return DeepSeekResponse.fromJson(response.data as Map<String, dynamic>);
+      return LlmResponse.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
-      _logger.e('DeepSeek API error', e);
-      throw DeepSeekException(
-        message: e.response?.data?['error']?['message'] ?? e.message ?? 'Unknown error',
+      _logger.e('LLM API error', e);
+      throw LlmException(
+        message: (e.response?.data?['error']?['message'] as String?) ?? e.message ?? 'Unknown error',
         statusCode: e.response?.statusCode ?? 500,
       );
     }
   }
 
   /// Send a chat completion via Supabase Edge Function (billed mode).
-  Future<DeepSeekResponse> chatCompletionBilled({
+  Future<LlmResponse> chatCompletionBilled({
     required String functionUrl,
     required String supabaseToken,
     required String model,
@@ -78,17 +79,17 @@ class DeepSeekClient {
         },
       );
 
-      return DeepSeekResponse.fromJson(response.data as Map<String, dynamic>);
+      return LlmResponse.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
-      _logger.e('DeepSeek billed API error', e);
+      _logger.e('LLM billed API error', e);
       if (e.response?.statusCode == 402) {
-        throw DeepSeekException(
+        throw LlmException(
           message: 'Saldo insuficiente. Recarga tu cuenta para continuar.',
           statusCode: 402,
         );
       }
-      throw DeepSeekException(
-        message: e.response?.data?['error'] ?? e.message ?? 'Unknown error',
+      throw LlmException(
+        message: (e.response?.data?['error'] as String?) ?? e.message ?? 'Unknown error',
         statusCode: e.response?.statusCode ?? 500,
       );
     }
@@ -111,6 +112,7 @@ class DeepSeekClient {
         ),
         data: {
           'text': text,
+          'model': AppConfig.embeddingModel,
         },
       );
 
@@ -118,14 +120,14 @@ class DeepSeekClient {
       return embedding.cast<double>();
     } on DioException catch (e) {
       _logger.e('Embedding generation error', e);
-      throw DeepSeekException(
+      throw LlmException(
         message: 'Failed to generate embedding: ${e.message}',
         statusCode: e.response?.statusCode ?? 500,
       );
     }
   }
 
-  /// Calculate cost for tokens used.
+  /// Calculate cost for tokens used. Supports Mistral and Qwen models.
   static double calculateCost({
     required String model,
     required int inputTokens,
@@ -134,12 +136,15 @@ class DeepSeekClient {
     double inputPrice;
     double outputPrice;
 
-    if (model == AppConfig.deepseekProModel) {
-      inputPrice = AppConfig.deepseekProPricePer1MInput;
-      outputPrice = AppConfig.deepseekProPricePer1MOutput;
+    if (model.startsWith('mistralai/')) {
+      inputPrice = AppConfig.mistralSmallInputPrice;
+      outputPrice = AppConfig.mistralSmallOutputPrice;
+    } else if (model.startsWith('qwen/')) {
+      inputPrice = AppConfig.qwen14bInputPrice;
+      outputPrice = AppConfig.qwen14bOutputPrice;
     } else {
-      inputPrice = AppConfig.deepseekFlashPricePer1MInput;
-      outputPrice = AppConfig.deepseekFlashPricePer1MOutput;
+      inputPrice = AppConfig.mistralSmallInputPrice;
+      outputPrice = AppConfig.mistralSmallOutputPrice;
     }
 
     final inputCost = (inputTokens / 1000000) * inputPrice;
@@ -150,7 +155,7 @@ class DeepSeekClient {
   }
 }
 
-/// Chat message for DeepSeek API.
+/// Chat message for LLM API.
 class ChatMessage {
   final String role;
   final String content;
@@ -163,8 +168,8 @@ class ChatMessage {
   };
 }
 
-/// DeepSeek API response.
-class DeepSeekResponse {
+/// LLM API response (OpenAI-compatible format).
+class LlmResponse {
   final String id;
   final String model;
   final String content;
@@ -172,7 +177,7 @@ class DeepSeekResponse {
   final int outputTokens;
   final String finishReason;
 
-  DeepSeekResponse({
+  LlmResponse({
     required this.id,
     required this.model,
     required this.content,
@@ -181,11 +186,11 @@ class DeepSeekResponse {
     required this.finishReason,
   });
 
-  factory DeepSeekResponse.fromJson(Map<String, dynamic> json) {
+  factory LlmResponse.fromJson(Map<String, dynamic> json) {
     final choice = (json['choices'] as List).first as Map<String, dynamic>;
     final usage = json['usage'] as Map<String, dynamic>;
 
-    return DeepSeekResponse(
+    return LlmResponse(
       id: json['id'] as String? ?? '',
       model: json['model'] as String? ?? '',
       content: choice['message']?['content'] as String? ?? '',
@@ -196,12 +201,12 @@ class DeepSeekResponse {
   }
 }
 
-class DeepSeekException implements Exception {
+class LlmException implements Exception {
   final String message;
   final int statusCode;
 
-  DeepSeekException({required this.message, required this.statusCode});
+  LlmException({required this.message, required this.statusCode});
 
   @override
-  String toString() => 'DeepSeekException($statusCode): $message';
+  String toString() => 'LlmException($statusCode): $message';
 }

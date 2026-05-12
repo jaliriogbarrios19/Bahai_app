@@ -42,7 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _OnboardingPage(
       icon: Icons.chat,
       title: 'Chat con IA',
-      desc: 'Conversá con tus datos usando DeepSeek.\n'
+      desc: 'Conversá con tus datos usando Mistral AI.\n'
           'Activá la búsqueda RAG para obtener\n'
           'respuestas basadas en tu diario y actividades.',
       color: Color(0xFF4CAF84),

@@ -250,11 +250,11 @@ class _ModelChip extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: ActionChip(
-        label: Text(model == AppConfig.deepseekProModel ? 'Pro' : 'Flash', style: const TextStyle(fontSize: 11)),
+        label: Text(model == AppConfig.defaultLlmModel ? 'Mistral' : 'Qwen', style: const TextStyle(fontSize: 11)),
         onPressed: () {
-          final newModel = model == AppConfig.deepseekProModel
-              ? AppConfig.deepseekFlashModel
-              : AppConfig.deepseekProModel;
+          final newModel = model == AppConfig.defaultLlmModel
+              ? AppConfig.fallbackLlmModel
+              : AppConfig.defaultLlmModel;
           ref.read(chatModelProvider.notifier).state = newModel;
         },
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

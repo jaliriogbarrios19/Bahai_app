@@ -130,7 +130,7 @@ class RagService {
     }
   }
 
-  /// Assemble RAG context from search results for DeepSeek prompt.
+  /// Assemble RAG context from search results for LLM prompt.
   String assembleContext(List<SearchResult> results, {int maxTokens = 2000}) {
     if (results.isEmpty) return '';
     final buffer = StringBuffer('Contexto de tus datos:\n\n');

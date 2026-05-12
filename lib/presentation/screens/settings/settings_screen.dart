@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.key),
             title: const Text('API Keys'),
-            subtitle: const Text('Deepgram, DeepSeek, AssemblyAI...'),
+            subtitle: const Text('Deepgram, OpenRouter, AssemblyAI...'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/settings/api-keys'),
           ),

@@ -213,7 +213,7 @@ class SupabaseDiaryRepository implements DiaryRepository {
           final map = await _supabase.from('diary_entries').insert(json).select('id').single();
           if (map != null) {
             await _isar.writeTxn(() async {
-              local.cloudId = map['id'];
+              local.cloudId = map['id'] as String?;
               await _isar.diaryEntryLocals.put(local);
             });
           }
@@ -433,6 +433,39 @@ class SupabaseDiaryRepository implements DiaryRepository {
     ),
   ];
 
+  /// Change diary encryption password. Re-encrypts all entries.
+  Future<void> changeDiaryPassword(String newPassword) {
+    return _guard('changing diary password', () async {
+      final entries = await _isar.diaryEntryLocals
+          .filter().userIdEqualTo(_userId).deletedAtIsNull().findAll();
+
+      // Decrypt everything with old key
+      final decrypted = <({int id, String title, String content})>[];
+      for (final e in entries) {
+        decrypted.add((
+          id: e.id,
+          title: _encryption.decryptData(e.titleEncrypted),
+          content: _encryption.decryptData(e.contentEncrypted),
+        ));
+      }
+
+      // Switch to new key, decrypting with old key for re-encryption
+      await _encryption.changePassword(newPassword, (oldKey) async {
+        await _isar.writeTxn(() async {
+          for (final d in decrypted) {
+            final e = await _isar.diaryEntryLocals.get(d.id);
+            if (e != null) {
+              e.titleEncrypted = _encryption.encryptData(d.title);
+              e.contentEncrypted = _encryption.encryptData(d.content);
+              e.encryptionVersion = 'v1_aes256_gcm';
+              await _isar.diaryEntryLocals.put(e);
+            }
+          }
+        });
+      });
+    });
+  }
+
   DiaryEntry _toDomain(DiaryEntryLocal local) {
     String title = local.titleEncrypted;
     String content = local.contentEncrypted;
@@ -446,6 +479,8 @@ class SupabaseDiaryRepository implements DiaryRepository {
       folderPath: local.folderPath ?? 'General',
       tags: local.tags ?? [],
       encryptionVersion: local.encryptionVersion,
+      encryptionIv: local.encryptionIv,
+      encryptionTag: local.encryptionTag,
       isEncrypted: true,
       syncStatus: local.syncStatus,
       localId: local.localId,
