@@ -89,6 +89,10 @@ class _TopUpReviewScreenState extends ConsumerState<TopUpReviewScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text('Verificar Recargas'),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),

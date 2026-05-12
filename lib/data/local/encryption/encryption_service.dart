@@ -140,7 +140,7 @@ class EncryptionService {
   encrypt.Key _deriveKey(String password, List<int> salt) {
     final pbkdf2 = pc.PBKDF2KeyDerivator(pc.HMac(pc.SHA256Digest(), 64));
     final saltBytes = Uint8List.fromList(salt);
-    pbkdf2.init(pc.Pbkdf2Parameters(saltBytes, 100000, _keyLength));
+    pbkdf2.init(pc.Pbkdf2Parameters(saltBytes, 210000, _keyLength));
 
     final passwordBytes = Uint8List.fromList(utf8.encode(password));
     final derived = pbkdf2.process(passwordBytes);

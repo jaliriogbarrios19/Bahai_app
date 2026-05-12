@@ -3,7 +3,7 @@
 -- NOTE: These tables store metadata only. Content is encrypted client-side.
 
 CREATE TABLE diary_entries (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 
   -- Metadata (unencrypted for search/filter without decryption)
@@ -33,7 +33,7 @@ CREATE TABLE diary_entries (
 -- DIARY AUDIO RECORDINGS
 -- ============================================================
 CREATE TABLE diary_audio (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   entry_id UUID REFERENCES diary_entries(id) ON DELETE SET NULL,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 
@@ -62,7 +62,7 @@ CREATE TABLE diary_audio (
 -- DIARY TEMPLATES
 -- ============================================================
 CREATE TABLE diary_templates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   grouping_id UUID,                            -- NULL = global template
   name TEXT NOT NULL,
   description TEXT,

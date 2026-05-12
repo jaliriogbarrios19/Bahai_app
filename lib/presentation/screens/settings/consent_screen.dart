@@ -78,7 +78,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final groupings = groupingsAsync.valueOrNull ?? [];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Consentimiento RAG')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Consentimiento RAG'),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(

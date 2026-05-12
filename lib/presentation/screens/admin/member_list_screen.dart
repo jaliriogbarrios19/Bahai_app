@@ -13,7 +13,13 @@ class MemberListScreen extends ConsumerWidget {
     final groupingId = ref.watch(selectedGroupingIdProvider);
     if (groupingId == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Miembros')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: const Text('Miembros'),
+        ),
         body: const Center(child: Text('Selecciona una agrupación primero')),
       );
     }
@@ -23,6 +29,10 @@ class MemberListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text('Miembros'),
         actions: [
           IconButton(

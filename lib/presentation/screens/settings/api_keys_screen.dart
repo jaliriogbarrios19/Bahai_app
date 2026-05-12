@@ -187,6 +187,10 @@ class _ApiKeysScreenState extends ConsumerState<ApiKeysScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text('API Keys'),
         actions: [
           IconButton(icon: const Icon(Icons.help_outline), onPressed: _showGuide),

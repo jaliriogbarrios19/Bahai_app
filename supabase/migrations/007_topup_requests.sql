@@ -2,7 +2,7 @@
 -- Manual payment reconciliation system (bank transfer + USDT TRC-20)
 
 CREATE TABLE top_up_requests (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   amount_bs DECIMAL(14, 2) NOT NULL,
   amount_usd DECIMAL(10, 4) NOT NULL,
@@ -28,7 +28,7 @@ CREATE INDEX idx_topup_user ON top_up_requests(user_id, created_at DESC);
 CREATE INDEX idx_topup_pending ON top_up_requests(status) WHERE status = 'pending';
 
 CREATE TABLE exchange_rates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   rate_bs_per_usd DECIMAL(14, 2) NOT NULL,
   set_by UUID NOT NULL REFERENCES auth.users(id),
   created_at TIMESTAMPTZ DEFAULT NOW()

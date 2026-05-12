@@ -58,9 +58,20 @@ class RagService {
     return chunks;
   }
 
-  /// Index diary entries as chunks in Supabase.
+  /// Index diary entries as chunks in Supabase, only if user granted RAG consent.
   Future<int> indexDiaryEntries(List<DiaryEntry> entries, String userId) async {
+    // Check if user has granted indexing consent
+    final consent = await _supabase
+        .from('indexing_consent')
+        .select('is_consented')
+        .eq('user_id', userId)
+        .eq('resource_type', 'diary_entry')
+        .eq('is_consented', true)
+        .maybeSingle();
+
+    final hasConsent = consent != null;
     int count = 0;
+
     for (final entry in entries) {
       final id = entry.id ?? entry.localId;
       if (id == null) continue;
@@ -76,16 +87,16 @@ class RagService {
             'chunk_index': chunk.index,
             'chunk_text': chunk.text,
             'chunk_hash': chunk.hash,
-            'consent_granted': true,
+            'consent_granted': hasConsent,
             'token_count': chunk.text.split(RegExp(r'\s+')).length,
           });
-          count++;
+          if (hasConsent) count++;
         } catch (e) {
           _logger.w('Failed to index chunk: $e');
         }
       }
     }
-    _logger.i('Indexed $count chunks from ${entries.length} diary entries');
+    _logger.i('Indexed $count chunks from ${entries.length} diary entries (consent: $hasConsent)');
     return count;
   }
 

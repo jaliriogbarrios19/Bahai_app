@@ -34,4 +34,4 @@ ios/Flutter/Flutter.podspec
 
 # Generated
 *.log
-*.tmp
+*.tmpsupabase/.temp/

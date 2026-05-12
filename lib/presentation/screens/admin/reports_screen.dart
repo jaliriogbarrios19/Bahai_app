@@ -42,6 +42,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text('Reportes'),
         actions: [
           IconButton(icon: const Icon(Icons.file_download), tooltip: 'Exportar CSV', onPressed: () => _export(reportAsync.valueOrNull)),
@@ -89,7 +93,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     _Row(label: 'Total actividades', value: '${report.totalActivities}'),
                     _Row(label: 'Hogares nuevos', value: '${report.totalHomes}'),
                     _Row(label: 'Personas visitadas', value: '${report.totalPersonsVisited}'),
-                    _Row(label: 'Maestros únicos', value: '${report.uniqueTeachers.length}'),
+                    _Row(label: 'Maestros participantes en las visitas', value: '${report.uniqueTeachers.length}'),
                     if (report.uniqueTeachers.isNotEmpty) Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Wrap(children: report.uniqueTeachers.map((t) => Padding(
@@ -106,7 +110,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   const SizedBox(height: 12),
                   _Card(title: 'Actividad', theme: theme, children: [
                     _Row(label: 'Campañas', value: '${report.totalCampaigns}'),
-                    _Row(label: 'Oraciones realizadas', value: '${report.totalPrayersHeld}'),
+                    _Row(label: 'Devocionales realizadas en las visitas', value: '${report.totalPrayersHeld}'),
                   ]),
                 ],
               );
@@ -127,7 +131,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         'Campañas,${report.totalCampaigns}\n'
         'Oraciones,${report.totalPrayersHeld}\n'
         'Personas Visitadas,${report.totalPersonsVisited}\n'
-        'Maestros Únicos,${report.uniqueTeachers.length}\n';
+        'Maestros Participantes,${report.uniqueTeachers.length}\n';
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/reporte_${_filterSector ?? _filterCycle ?? 'general'}_${DateTime.now().millisecondsSinceEpoch}.csv');
     await file.writeAsString(csv);

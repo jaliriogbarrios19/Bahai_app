@@ -100,16 +100,15 @@ CREATE POLICY "Admins can delete grouping"
 -- ============================================================
 -- GROUPING MEMBERS
 -- ============================================================
--- Members can see other members in their groupings
+-- Members can see their own membership and others in their groupings
 CREATE POLICY "Members can view group roster"
   ON grouping_members FOR SELECT
   TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM grouping_members gm
-      WHERE gm.grouping_id = grouping_members.grouping_id
-        AND gm.user_id = auth.uid()
-        AND gm.status = 'active'
+    user_id = auth.uid()
+    OR grouping_id IN (
+      SELECT gm.grouping_id FROM grouping_members gm
+      WHERE gm.user_id = auth.uid() AND gm.status = 'active'
     )
   );
 
@@ -365,16 +364,14 @@ CREATE POLICY "Users manage own consent"
 -- ============================================================
 -- STORAGE BUCKET POLICIES (for diary_audio files)
 -- ============================================================
--- These policies apply to Supabase Storage buckets.
--- Execute separately via Supabase SQL editor or dashboard.
 
-/*
 -- Create the bucket first:
 INSERT INTO storage.buckets (id, name, public)
-VALUES ('diary_audio', 'diary_audio', false);
+VALUES ('diary_audio', 'diary_audio', false)
+ON CONFLICT (id) DO NOTHING;
 
 -- Users can only access their own audio files
-CREATE POLICY "Users can upload own audio"
+CREATE POLICY IF NOT EXISTS "Users can upload own audio"
   ON storage.objects FOR INSERT
   TO authenticated
   WITH CHECK (
@@ -382,7 +379,7 @@ CREATE POLICY "Users can upload own audio"
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
-CREATE POLICY "Users can read own audio"
+CREATE POLICY IF NOT EXISTS "Users can read own audio"
   ON storage.objects FOR SELECT
   TO authenticated
   USING (
@@ -390,11 +387,10 @@ CREATE POLICY "Users can read own audio"
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
-CREATE POLICY "Users can delete own audio"
+CREATE POLICY IF NOT EXISTS "Users can delete own audio"
   ON storage.objects FOR DELETE
   TO authenticated
   USING (
     bucket_id = 'diary_audio'
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
-*/

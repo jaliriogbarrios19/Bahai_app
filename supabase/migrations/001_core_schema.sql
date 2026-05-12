@@ -48,14 +48,14 @@ CREATE TRIGGER on_auth_user_created
 -- GROUPINGS (multi-tenant container)
 -- ============================================================
 CREATE TABLE groupings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   name TEXT NOT NULL,
   description TEXT,
   created_by_admin_id UUID NOT NULL REFERENCES auth.users(id),
   sectors JSONB DEFAULT '[]'::jsonb,          -- Ej: [{"id":"s1","name":"Norte"},{"id":"s2","name":"Sur"}]
   cycles JSONB DEFAULT '[]'::jsonb,            -- Ej: [{"id":"c1","name":"Ciclo 1","start":"2024-01-01","end":"2024-03-21"}]
   settings JSONB DEFAULT '{}'::jsonb,          -- Configuración específica de la agrupación
-  invitation_code TEXT UNIQUE DEFAULT encode(gen_random_bytes(6), 'hex'),
+  invitation_code TEXT UNIQUE DEFAULT encode(extensions.gen_random_bytes(6), 'hex'),
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -65,7 +65,7 @@ CREATE TABLE groupings (
 -- GROUPING MEMBERS (junction table with role)
 -- ============================================================
 CREATE TABLE grouping_members (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   grouping_id UUID NOT NULL REFERENCES groupings(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role member_role NOT NULL DEFAULT 'member',

@@ -187,9 +187,10 @@
 | # | Tarea | Prioridad | Workflow |
 |---|-------|-----------|----------|
 | P1 | Crear rama `develop` | 🔴 | — |
-| P2 | Fix RAG consent bypass (`indexDiaryEntries`) | 🔴 | audit |
-| P3 | Activar RLS storage policies (descomentar `006_rls_policies.sql`) | 🟠 | audit |
-| P4 | Agregar RLS para `top_up_requests` + `exchange_rates` | 🟠 | audit |
-| P5 | Actualizar env var: `DEEPSEEK_API_KEY` → `OPENROUTER_API_KEY` | 🟠 | llm-migration |
+| P2 | ✅ Fix RAG consent bypass (`indexDiaryEntries`) | 🔴 | audit |
+| P3 | ✅ Activar RLS storage policies (descomentar `006_rls_policies.sql`) | 🟠 | audit |
+| P4 | ✅ Agregar RLS para `top_up_requests` + `exchange_rates` | 🟠 | audit |
+| P5 | ✅ Actualizar env var: `DEEPSEEK_API_KEY` → `OPENROUTER_API_KEY` | 🟠 | llm-migration |
 | P6 | Escribir tests unitarios (sync engine + encryption) | 🟡 | nuevo workflow |
-| P7 | Subir PBKDF2 de 100k → 210k+ iteraciones | 🟢 | audit |
+| P7 | ✅ Subir PBKDF2 de 100k → 210k+ iteraciones | 🟢 | audit |
+| P8 | Agregar botones de volver atrás en todas las pantallas | 🟢 | UI |

@@ -63,11 +63,23 @@ class _ActivityTemplateScreenState extends ConsumerState<ActivityTemplateScreen>
     final groupingId = ref.watch(selectedGroupingIdProvider);
 
     if (groupingId == null) {
-      return Scaffold(appBar: AppBar(title: const Text('Templates')), body: const Center(child: Text('Sin agrupación')));
+      return Scaffold(appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Templates'),
+      ), body: const Center(child: Text('Sin agrupación')));
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Templates de Actividad')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Templates de Actividad'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.add),

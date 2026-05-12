@@ -5,7 +5,7 @@
 -- USER API KEYS (encrypted at rest)
 -- ============================================================
 CREATE TABLE user_api_keys (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   provider VARCHAR(50) NOT NULL,               -- 'deepgram','gladia','assemblyai','deepseek','openai'
   key_label TEXT,                              -- User-friendly name
@@ -20,7 +20,7 @@ CREATE TABLE user_api_keys (
 -- AI CHAT SESSIONS
 -- ============================================================
 CREATE TABLE ai_chat_sessions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   grouping_id UUID,                            -- Optional: context from a specific grouping
   title TEXT DEFAULT 'Nueva conversación',
@@ -36,7 +36,7 @@ CREATE TABLE ai_chat_sessions (
 -- AI CHAT MESSAGES
 -- ============================================================
 CREATE TABLE ai_chat_messages (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   session_id UUID NOT NULL REFERENCES ai_chat_sessions(id) ON DELETE CASCADE,
   role VARCHAR(10) NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
   content TEXT NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE ai_chat_messages (
 -- BILLING ACCOUNTS
 -- ============================================================
 CREATE TABLE billing_accounts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   balance DECIMAL(14, 4) DEFAULT 0.0000,
   currency VARCHAR(3) DEFAULT 'USD',
@@ -68,7 +68,7 @@ CREATE TABLE billing_accounts (
 -- BILLING TRANSACTIONS
 -- ============================================================
 CREATE TABLE billing_transactions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   account_id UUID NOT NULL REFERENCES billing_accounts(id) ON DELETE CASCADE,
   type VARCHAR(20) NOT NULL CHECK (type IN ('topup', 'token_deduction', 'refund', 'adjustment')),
   amount DECIMAL(14, 4) NOT NULL,
@@ -85,7 +85,7 @@ CREATE TABLE billing_transactions (
 -- PRICE CONFIGURATION
 -- ============================================================
 CREATE TABLE pricing_config (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   provider VARCHAR(50) NOT NULL,               -- 'deepseek'
   model VARCHAR(50) NOT NULL,                  -- 'deepseek-flash','deepseek-pro'
   unit VARCHAR(20) NOT NULL DEFAULT '1M_tokens',

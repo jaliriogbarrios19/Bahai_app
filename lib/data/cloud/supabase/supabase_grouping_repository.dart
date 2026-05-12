@@ -36,7 +36,8 @@ class SupabaseGroupingRepository implements GroupingRepository {
       grouping_id, groupings(id, name, description, created_by_admin_id,
         sectors, cycles, settings, invitation_code, is_active, created_at, updated_at)
     ''').eq('user_id', _uid).eq('status', 'active');
-    return (list).map((i) => Grouping.fromJson(i['grouping'] as Map<String, dynamic>)).toList();
+    return (list).where((i) => i['groupings'] != null)
+        .map((i) => Grouping.fromJson(i['groupings'] as Map<String, dynamic>)).toList();
   });
 
   @override
@@ -51,7 +52,11 @@ class SupabaseGroupingRepository implements GroupingRepository {
     final map = await _supabase.from('groupings').insert({
       'name': name, 'description': description, 'created_by_admin_id': _uid,
     }).select().single();
-    return Grouping.fromJson(map!);
+    await _supabase.from('grouping_members').insert({
+      'grouping_id': map!['id'], 'user_id': _uid,
+      'role': 'admin', 'status': 'active',
+    });
+    return Grouping.fromJson(map);
   });
 
   @override

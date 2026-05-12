@@ -64,7 +64,13 @@ class _GroupingFormScreenState extends ConsumerState<GroupingFormScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nueva Agrupación')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/groupings'),
+        ),
+        title: const Text('Nueva Agrupación'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

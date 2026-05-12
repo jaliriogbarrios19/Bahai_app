@@ -63,7 +63,13 @@ class _JoinGroupingScreenState extends ConsumerState<JoinGroupingScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Unirse a Agrupación')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Unirse a Agrupación'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

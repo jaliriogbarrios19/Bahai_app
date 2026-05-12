@@ -8,7 +8,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- CHUNKED CONTENT FOR EMBEDDING
 -- ============================================================
 CREATE TABLE chunked_content (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 
   -- Source identification
@@ -37,7 +37,7 @@ CREATE TABLE chunked_content (
 -- CONSENT REGISTRY
 -- ============================================================
 CREATE TABLE indexing_consent (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   resource_type VARCHAR(20) NOT NULL CHECK (resource_type IN ('diary_folder', 'diary_tag', 'grouping')),
   resource_id TEXT NOT NULL,                   -- Folder path, tag name, or grouping UUID

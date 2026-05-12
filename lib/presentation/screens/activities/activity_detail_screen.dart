@@ -19,19 +19,35 @@ class ActivityDetailScreen extends ConsumerWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Actividad')),
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: const Text('Actividad'),
+            ),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
         final activity = snapshot.data;
         if (activity == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Actividad')),
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: const Text('Actividad'),
+            ),
             body: const Center(child: Text('Actividad no encontrada')),
           );
         }
         return Scaffold(
           appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
             title: Text(activity.visitedName ?? 'Actividad'),
             actions: [
               IconButton(

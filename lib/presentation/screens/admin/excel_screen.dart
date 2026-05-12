@@ -22,7 +22,13 @@ class ExcelScreen extends ConsumerWidget {
       (g) => g?.id == groupingId, orElse: () => null);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Excel .xlsx')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Excel .xlsx'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

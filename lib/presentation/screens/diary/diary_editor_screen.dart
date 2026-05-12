@@ -215,6 +215,10 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(isEditing ? 'Editar Entrada' : 'Nueva Entrada'),
         actions: [
           if (_transcriptStatus == 'recording')

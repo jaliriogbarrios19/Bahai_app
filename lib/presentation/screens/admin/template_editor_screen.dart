@@ -113,10 +113,22 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (_loading) return Scaffold(appBar: AppBar(title: const Text('Editor')), body: const Center(child: CircularProgressIndicator()));
+    if (_loading) return Scaffold(appBar: AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      title: const Text('Editor'),
+    ), body: const Center(child: CircularProgressIndicator()));
 
     return Scaffold(
-      appBar: AppBar(title: Text(_template?.name ?? 'Template'), actions: [
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(_template?.name ?? 'Template'),
+        actions: [
         TextButton(onPressed: _save, child: const Text('Guardar')),
       ]),
       body: ListView(

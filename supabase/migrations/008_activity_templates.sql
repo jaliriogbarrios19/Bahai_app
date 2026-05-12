@@ -2,7 +2,7 @@
 -- Allows admins to define custom activity types with configurable fields
 
 CREATE TABLE activity_templates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   grouping_id UUID NOT NULL REFERENCES groupings(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
